@@ -1,5 +1,10 @@
 {
-  "enabledPlugins": {},
+  "enabledPlugins": {
+    "elixir-phoenix@oliver-kriska": true,
+    "elixir@zenhive": true,
+    "dep-audit@zenhive": true,
+    "elixir-lsp@elixir-agent-tools": true
+  },
   "extraKnownMarketplaces": {
     "zenhive": {
       "source": {
