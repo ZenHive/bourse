@@ -84,7 +84,10 @@ defmodule Bourse.AccountFactsIntegrationTest do
     futures_env =
       require_env!(
         "Binance USD-M demo account",
-        ["BINANCE_FUTURES_TEST_API_KEY", "BINANCE_FUTURES_TEST_API_SECRET"],
+        [
+          {"BINANCE_FUTURES_TESTNET_API_KEY", "BINANCE_FUTURES_TEST_API_KEY"},
+          {"BINANCE_FUTURES_TESTNET_API_SECRET", "BINANCE_FUTURES_TEST_API_SECRET"}
+        ],
         @binance_futures_credentials_url
       )
 
@@ -92,8 +95,8 @@ defmodule Bourse.AccountFactsIntegrationTest do
       Exchange.new!("binance",
         credentials:
           Credentials.new!(
-            api_key: futures_env["BINANCE_FUTURES_TEST_API_KEY"],
-            secret: futures_env["BINANCE_FUTURES_TEST_API_SECRET"]
+            api_key: futures_env["BINANCE_FUTURES_TESTNET_API_KEY"],
+            secret: futures_env["BINANCE_FUTURES_TESTNET_API_SECRET"]
           ),
         sandbox: true
       )
@@ -240,10 +243,17 @@ defmodule Bourse.AccountFactsIntegrationTest do
     assert facts.account_margin.value == nil
   end
 
-  defp require_env!(label, names, credentials_url) do
-    missing = Enum.reject(names, &present_env?/1)
+  defp require_env!(label, specs, credentials_url) do
+    resolved =
+      Enum.map(specs, fn
+        {canonical, fallback} -> {canonical, present_env(canonical) || present_env(fallback)}
+        name when is_binary(name) -> {name, present_env(name)}
+      end)
+
+    missing = for {name, nil} <- resolved, do: name
 
     if missing != [] do
+      names = Enum.map(resolved, &elem(&1, 0))
       exports = Enum.map_join(names, "\n", &~s(  export #{&1}="your_value"))
 
       flunk("""
@@ -256,13 +266,16 @@ defmodule Bourse.AccountFactsIntegrationTest do
       """)
     end
 
-    Map.new(names, &{&1, System.fetch_env!(&1)})
+    Map.new(resolved)
   end
 
-  defp present_env?(name) do
+  defp present_env(name) do
     case System.get_env(name) do
-      value when is_binary(value) -> String.trim(value) != ""
-      nil -> false
+      value when is_binary(value) ->
+        if String.trim(value) != "", do: value, else: nil
+
+      nil ->
+        nil
     end
   end
 

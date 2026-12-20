@@ -407,16 +407,21 @@ defmodule Bourse.BinancecoinmPromotionIntegrationTest do
   end
 
   defp require_credentials! do
-    api_key = System.get_env("BINANCE_FUTURES_TEST_API_KEY")
-    secret = System.get_env("BINANCE_FUTURES_TEST_API_SECRET")
+    api_key =
+      present_env("BINANCE_FUTURES_TESTNET_API_KEY") ||
+        present_env("BINANCE_FUTURES_TEST_API_KEY")
 
-    if blank?(api_key) or blank?(secret) do
+    secret =
+      present_env("BINANCE_FUTURES_TESTNET_API_SECRET") ||
+        present_env("BINANCE_FUTURES_TEST_API_SECRET")
+
+    if is_nil(api_key) or is_nil(secret) do
       flunk("""
       Missing Binance COIN-M demo credentials!
 
       Set these environment variables:
-        export BINANCE_FUTURES_TEST_API_KEY="your_key"
-        export BINANCE_FUTURES_TEST_API_SECRET="your_secret"
+        export BINANCE_FUTURES_TESTNET_API_KEY="your_key"
+        export BINANCE_FUTURES_TESTNET_API_SECRET="your_secret"
 
       Get credentials at: #{@credentials_url}
       """)
@@ -425,7 +430,15 @@ defmodule Bourse.BinancecoinmPromotionIntegrationTest do
     Credentials.new!(api_key: api_key, secret: secret, sandbox: true)
   end
 
-  defp blank?(value), do: not (is_binary(value) and String.trim(value) != "")
+  defp present_env(name) do
+    case System.get_env(name) do
+      value when is_binary(value) ->
+        if String.trim(value) != "", do: value, else: nil
+
+      nil ->
+        nil
+    end
+  end
 
   defp assert_dapi_hosts!(exchange) do
     for section <- ~w(dapiPublic dapiPrivate dapiPrivateV2) do

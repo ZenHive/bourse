@@ -24,8 +24,8 @@
   ],
   "credentials": {
     "exports": [
-      "BINANCE_FUTURES_TEST_API_KEY",
-      "BINANCE_FUTURES_TEST_API_SECRET"
+      "BINANCE_FUTURES_TESTNET_API_KEY",
+      "BINANCE_FUTURES_TESTNET_API_SECRET"
     ],
     "url": "https://demo.binance.com"
   },
